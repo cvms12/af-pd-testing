@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHERFORGE 8D ULTRA // Flagship Spatial AI Web-Design Studio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 for 3D/8D Spatial Cosmic Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts: Space Grotesk, Syne, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            ultra: ['Syne', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cosmic: {
+              950: '#03050e',
+              900: '#080c21',
+              800: '#0e1538',
+            },
+            celestial: {
+              50: '#eef7ff',
+              100: '#d9eeff',
+              200: '#bce0ff',
+            }
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'shimmer': 'shimmer 3s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-5px)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' },
+              '100%': { backgroundPosition: '0% 50%' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(8, 13, 34, 0.72);
+      --glass-border: rgba(56, 189, 248, 0.28);
+      --glass-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+      --sheen-color: rgba(56, 189, 248, 0.18);
+    }
+
+    html:not(.dark) {
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(2, 132, 199, 0.30);
+      --glass-shadow: 0 24px 50px -15px rgba(14, 116, 144, 0.20), inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+      --sheen-color: rgba(14, 165, 233, 0.15);
+    }
+
+    body {
+      overflow-x: hidden;
+      transition: background-color 0.5s ease, color 0.4s ease;
+    }
+
+    #cosmic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .spatial-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .spatial-glass:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    /* Specular Light Sheen Overlay for 8D Tilt */
+    .tilt-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--sheen-color), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+    .spatial-glass:hover .tilt-sheen {
+      opacity: 1;
+    }
+
+    .cyber-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2338bdf8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      background-size: 1.05rem;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.68); }
+
+    .btn-quantum {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 48%, #a855f7 100%);
+      background-size: 200% 200%;
+      animation: shimmer 4.5s ease infinite;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
+    }
+    .btn-quantum:hover {
+      box-shadow: 0 0 42px rgba(168, 85, 247, 0.72);
+      transform: translateY(-1px);
+    }
+
+    /* Syntax Highlighting & Line Numbers */
+    .code-line {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr;
+      gap: 0.75rem;
+      padding: 1px 0;
+    }
+    .code-line:hover {
+      background: rgba(56, 189, 248, 0.07);
+    }
+    .line-num {
+      text-align: right;
+      color: #475569;
+      user-select: none;
+      border-right: 1px solid rgba(148, 163, 184, 0.15);
+      padding-right: 0.65rem;
+    }
+    .tok-tag { color: #38bdf8; }
+    .tok-attr { color: #c084fc; }
+    .tok-val { color: #34d399; }
+    .tok-comm { color: #64748b; font-style: italic; }
+  </style>
+</head>
+<body class="bg-celestial-50 dark:bg-cosmic-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans selection:bg-sky-500 selection:text-white">
+
+  <!-- Interactive 3D/8D Spatial WebGL Canvas -->
+  <canvas id="cosmic-canvas"></canvas>
+
+  <!-- Volumetric Radial Glow -->
+  <div class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(168,85,247,0.16),transparent_55%)]"></div>
+
+  <!-- Main Studio Shell -->
+  <div class="relative z-10 max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 py-4 flex flex-col gap-4">
+
+    <!-- Top Spatial Studio Header -->
+    <header class="spatial-glass rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="tilt-sheen"></div>
+      <div class="flex items-center gap-3.5 relative z-10">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-sky-500/35 animate-float">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-ultra font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">
+              AETHERFORGE 8D ULTRA
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/35">
+              Zero-Login Studio
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            Flagship Spatial AI Web-Design Synthesizer &bull; Embedded Three.js 3D &amp; Standalone HTML5 Exporter
+          </p>
+        </div>
+      </div>
+
+      <!-- Studio Telemetry & Mode Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5 relative z-10">
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono text-emerald-600 dark:text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="engine-status-text">Multi-Endpoint Cascade + 8D Core</span>
+        </div>
+
+        <!-- 8D Perspective Tilt Toggle -->
+        <button id="toggle-8d-btn" title="Toggle 8D Spatial Tilt Physics" class="p-2.5 rounded-xl spatial-glass text-sky-600 dark:text-sky-400 hover:scale-105 active:scale-95 transition flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />
+          </svg>
+          <span class="hidden md:inline" id="spatial-label">8D Tilt: ON</span>
+        </button>
+
+        <!-- Web Audio Sound Toggle -->
+        <button id="toggle-sound-btn" title="Toggle Spatial Audio Soundscape" class="p-2.5 rounded-xl spatial-glass text-slate-600 dark:text-slate-300 hover:text-sky-400 hover:scale-105 active:scale-95 transition cursor-pointer">
+          <svg id="sound-icon-on" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="sound-icon-off" class="w-4 h-4 hidden text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Dual Theme Switcher: Obsidian Cosmic 8D <-> Celestial Sky-Blue Glass -->
+        <button id="toggle-theme-btn" title="Toggle Obsidian Cosmic 8D / Celestial Sky-Blue Glass" class="p-2.5 rounded-xl spatial-glass text-amber-500 dark:text-sky-300 hover:scale-105 active:scale-95 transition flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span class="hidden sm:inline" id="theme-label">Obsidian Cosmic 8D</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- One-Click Curated Studio Blueprints Strip -->
+    <section class="spatial-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="tilt-sheen"></div>
+      <div class="flex items-center gap-2 relative z-10">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 font-semibold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+          </svg>
+          Curated Blueprints:
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 relative z-10">
+        <button data-blueprint="neural-saas" class="blueprint-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-400/35 transition cursor-pointer">
+          Neural SaaS Flagship
+        </button>
+        <button data-blueprint="luxury-spatial" class="blueprint-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-purple-500/15 hover:bg-purple-500/25 text-purple-700 dark:text-purple-300 border border-purple-400/35 transition cursor-pointer">
+          Luxury Spatial Architecture
+        </button>
+        <button data-blueprint="cyber-synth" class="blueprint-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-400/35 transition cursor-pointer">
+          Cyber-Audio Synth Lab
+        </button>
+        <button data-blueprint="quantum-fintech" class="blueprint-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-400/35 transition cursor-pointer">
+          Quantum Fintech Protocol
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 12-Column Studio Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN (4 Cols): Architect Controls -->
+      <section id="control-panel" class="lg:col-span-4 spatial-glass rounded-2xl p-5 flex flex-col gap-3.5 tilt-card">
+        <div class="tilt-sheen"></div>
+        <div class="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800 pb-3 relative z-10">
+          <div>
+            <h2 class="font-display font-bold text-base tracking-wide flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+              Design Architect Matrix
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Configure spatial DOM, shaders &amp; interactive modules</p>
+          </div>
+          <button id="randomize-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/30 transition flex items-center gap-1 cursor-pointer" title="Randomize All Parameters">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Inspire
+          </button>
+        </div>
+
+        <!-- Brand Identity Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative z-10">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Brand / Project Name</label>
+            <input id="input-brand" type="text" value="AETHERION" placeholder="e.g. Nexus Nova"
+              class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-white/80 dark:bg-slate-900/80 border border-slate-300/70 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Tagline / Value Prop</label>
+            <input id="input-tagline" type="text" value="Autonomous Spatial Intelligence" placeholder="Hero headline mission"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-900/80 border border-slate-300/70 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition" />
+          </div>
+        </div>
+
+        <!-- Optional Custom Prompt / Extra Instructions -->
+        <div class="relative z-10">
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Custom Prompt / Extra Instructions <span class="text-slate-400">(Optional)</span>
+          </label>
+          <input id="input-custom-prompt" type="text" placeholder="e.g. Emphasize enterprise security, latency benchmarks, and neon cyan accents..."
+            class="w-full px-3 py-2 rounded-xl text-xs bg-white/80 dark:bg-slate-900/80 border border-slate-300/70 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition" />
+        </div>
+
+        <!-- 1. Site Archetype -->
+        <div class="relative z-10">
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">01 // Site Archetype</label>
+          <select id="select-category" class="cyber-select w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/85 dark:bg-slate-900/85 border border-slate-300/80 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
+            <option value="ai-saas">AI SaaS Platform</option>
+            <option value="studio-3d">3D Creative Studio</option>
+            <option value="luxury-product">Luxury Tech Product</option>
+            <option value="web3-quantum">Web3 / Quantum Protocol</option>
+            <option value="exec-portfolio">Executive Portfolio</option>
+            <option value="edtech-academy">Modern EdTech Academy</option>
+            <option value="cinematic-commerce">Cinematic E-Commerce</option>
+          </select>
+        </div>
+
+        <!-- 2. Visual Aesthetic & 3. Chromatic Palette -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative z-10">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">02 // Visual Aesthetic</label>
+            <select id="select-aesthetic" class="cyber-select w-full px-3 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-slate-900/85 border border-slate-300/80 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
+              <option value="obsidian-8d">Obsidian Glass 8D</option>
+              <option value="frosted-sky">Frosted Sky-Blue Spatial</option>
+              <option value="cyber-neon">Cybernetic Neon Grid</option>
+              <option value="swiss-luxury">Minimalist Swiss Luxury</option>
+              <option value="holo-aurora">Holographic Aurora</option>
+              <option value="brutalist-luxe">Editorial Brutalist-Luxe</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">03 // Chromatic Palette</label>
+            <select id="select-palette" class="cyber-select w-full px-3 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-slate-900/85 border border-slate-300/80 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
+              <option value="cyan-violet">Cyan / Electric Violet</option>
+              <option value="sapphire-azure">Sapphire / Sky Azure</option>
+              <option value="emerald-gold">Emerald / Obsidian Gold</option>
+              <option value="rose-indigo">Rose Plasma / Deep Indigo</option>
+              <option value="titanium-ice">Monochrome Titanium / Ice</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Hero & Layout Architecture -->
+        <div class="relative z-10">
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">04 // Hero &amp; Layout Architecture</label>
+          <select id="select-layout" class="cyber-select w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/85 dark:bg-slate-900/85 border border-slate-300/80 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
+            <option value="3d-bento">Interactive 3D Canvas Hero + Bento Grid</option>
+            <option value="split-dock">Split Asymmetric Showcase + Floating Dock</option>
+            <option value="cinematic-timeline">Full-Bleed Cinematic Stage + Timeline</option>
+            <option value="configurator-cards">Interactive Product Configurator + Glass Cards</option>
+          </select>
+        </div>
+
+        <!-- 5. Typography Pairing & 6. 3D/8D Motion Intensity -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative z-10">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">05 // Typography Pairing</label>
+            <select id="select-typography" class="cyber-select w-full px-3 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-slate-900/85 border border-slate-300/80 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
+              <option value="space-inter">Space Grotesk + Inter</option>
+              <option value="syne-jakarta">Syne + Plus Jakarta Sans</option>
+              <option value="outfit-mono">Outfit + JetBrains Mono</option>
+              <option value="cinzel-manrope">Cinzel + Manrope</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">06 // 3D / 8D Motion</label>
+            <select id="select-motion" class="cyber-select w-full px-3 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-slate-900/85 border border-slate-300/80 dark:border-slate-700/80 focus:outline-none focus:border-sky-400 transition cursor-pointer">
+              <option value="flagship-8d">Flagship 8D (Three.js + Tilt)</option>
+              <option value="balanced-3d">Balanced 3D (Glass Tilt)</option>
+              <option value="crisp-micro">Ultra-Clean Crisp</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 7. Included Interactive Modules (Toggleable Pills) -->
+        <div class="relative z-10">
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">07 // Included Interactive Modules</label>
+          <div class="flex flex-wrap gap-1.5" id="module-pills">
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" id="mod-3d-hero" checked class="sr-only peer" />
+              <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-medium border border-slate-300/80 dark:border-slate-700 bg-white/50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-600 dark:peer-checked:text-sky-300 peer-checked:border-sky-400/60 transition">
+                Live 3D Hero Scene
+              </span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" id="mod-pricing" checked class="sr-only peer" />
+              <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-medium border border-slate-300/80 dark:border-slate-700 bg-white/50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-600 dark:peer-checked:text-sky-300 peer-checked:border-sky-400/60 transition">
+                Tier Switcher
+              </span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" id="mod-bento" checked class="sr-only peer" />
+              <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-medium border border-slate-300/80 dark:border-slate-700 bg-white/50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-600 dark:peer-checked:text-sky-300 peer-checked:border-sky-400/60 transition">
+                Feature Bento Grid
+              </span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" id="mod-metrics" checked class="sr-only peer" />
+              <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-medium border border-slate-300/80 dark:border-slate-700 bg-white/50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-600 dark:peer-checked:text-sky-300 peer-checked:border-sky-400/60 transition">
+                Live Metrics Counter
+              </span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" id="mod-modal" checked class="sr-only peer" />
+              <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-medium border border-slate-300/80 dark:border-slate-700 bg-white/50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-600 dark:peer-checked:text-sky-300 peer-checked:border-sky-400/60 transition">
+                Glass Demo Modal
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Zero-Login AI Engine Routing & Optional Power-User Key -->
+        <div class="rounded-xl bg-slate-100/80 dark:bg-slate-900/65 border border-slate-200/80 dark:border-slate-800 p-3 relative z-10">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 font-semibold">
+              AI Synthesis Engine (No Pollinations)
+            </span>
+            <button id="toggle-byok-btn" type="button" class="text-[11px] text-slate-500 hover:text-sky-400 underline cursor-pointer">
+              Optional API Key
+            </button>
+          </div>
+          <select id="select-ai-provider" class="cyber-select mt-1.5 w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-300/70 dark:border-slate-800 focus:outline-none focus:border-sky-400 cursor-pointer">
+            <option value="zero-login-cascade">Zero-Login Auto-Cascade (Free)</option>
+            <option value="procedural-flagship">Procedural 8D Architectural Engine (Instant 0ms)</option>
+            <option value="byok-openrouter">Custom Key: OpenRouter</option>
+            <option value="byok-groq">Custom Key: Groq Llama-3.3-70B</option>
+          </select>
+
+          <div id="byok-drawer" class="hidden mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Optional power-user key (kept strictly in browser memory). Leave empty for zero-login public cascade.
+            </p>
+            <input id="input-api-key" type="password" placeholder="Paste optional sk-or-... or gsk_... key"
+              class="w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <!-- Primary Synthesis CTA -->
+        <button id="generate-btn" class="btn-quantum relative z-10 w-full py-3.5 px-5 rounded-xl text-white font-display font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition cursor-pointer">
+          <svg id="gen-spinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <svg id="gen-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span id="generate-btn-text">Synthesize Flagship 8D Site</span>
+        </button>
+      </section>
+
+      <!-- RIGHT COLUMN (8 Cols): Live Multi-Device Stage, Remix Bar & Export Hub -->
+      <section class="lg:col-span-8 flex flex-col gap-4">
+
+        <!-- Live Refinement / Remix Bar -->
+        <div class="spatial-glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="tilt-sheen"></div>
+          <div class="flex items-center gap-2 relative z-10">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-purple-600 dark:text-purple-400 font-semibold">
+              Live Remix Deck:
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 relative z-10">
+            <button id="remix-variation-btn" class="px-3 py-1.5 rounded-xl text-xs font-medium spatial-glass hover:border-sky-400 transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Regenerate Variation
+            </button>
+            <button id="remix-boost3d-btn" class="px-3 py-1.5 rounded-xl text-xs font-medium spatial-glass hover:border-purple-400 transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+              </svg>
+              Boost 3D Effects
+            </button>
+            <button id="remix-theme-btn" class="px-3 py-1.5 rounded-xl text-xs font-medium spatial-glass hover:border-amber-400 transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              Switch Dark/Light Output
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Device Stage & Syntax-Highlighted Code Inspector -->
+        <div class="spatial-glass rounded-2xl overflow-hidden flex flex-col">
+          <!-- Stage Toolbar -->
+          <div class="px-4 py-2.5 border-b border-slate-200/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-white/45 dark:bg-slate-900/55">
+            <!-- View Switcher -->
+            <div class="flex items-center gap-1 bg-slate-200/75 dark:bg-slate-950/85 p-1 rounded-xl">
+              <button id="tab-preview" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                Live 8D Stage
+              </button>
+              <button id="tab-code" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-sky-400 transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+                HTML5 Inspector
+              </button>
+            </div>
+
+            <!-- Device Viewport Switcher + Full-Screen Modal Trigger -->
+            <div id="viewport-controls" class="flex items-center gap-1.5">
+              <button data-vp="100%" class="vp-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-600 dark:text-sky-300 border border-sky-400/40 transition cursor-pointer">
+                Desktop 100%
+              </button>
+              <button data-vp="768px" class="vp-btn px-2.5 py-1.5 rounded-lg text-xs font-mono text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition cursor-pointer">
+                Tablet 768px
+              </button>
+              <button data-vp="390px" class="vp-btn px-2.5 py-1.5 rounded-lg text-xs font-mono text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition cursor-pointer">
+                Mobile 390px
+              </button>
+              <button id="btn-fullscreen-modal" title="Full-Screen Live Preview Modal" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-purple-500/15 hover:bg-purple-500/25 text-purple-600 dark:text-purple-300 border border-purple-400/35 transition flex items-center gap-1 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+                <span class="hidden sm:inline">Expand</span>
+              </button>
+            </div>
+
+            <!-- Live Stats Pill -->
+            <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span id="telemetry-source" class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30">
+                Ready
+              </span>
+              <span id="telemetry-stats">0 lines &bull; 0 KB</span>
+            </div>
+          </div>
+
+          <!-- Stage Viewport Container -->
+          <div class="relative w-full h-[540px] sm:h-[600px] bg-slate-950/95 flex items-center justify-center overflow-hidden">
+            <iframe id="preview-frame" title="Generated Flagship Web Design Preview"
+              class="h-full w-full bg-white transition-all duration-300 border-0 shadow-2xl"
+              sandbox="allow-scripts allow-same-origin"></iframe>
+
+            <!-- Line-Numbered Syntax-Highlighted Source Code Viewer -->
+            <div id="code-viewer-wrap" class="hidden w-full h-full overflow-auto p-3 bg-[#050814] text-slate-200 font-mono text-xs leading-relaxed">
+              <div id="code-output"></div>
+            </div>
+
+            <!-- Synthesis Surge Overlay -->
+            <div id="synthesis-overlay" class="hidden absolute inset-0 bg-cosmic-950/88 backdrop-blur-md flex flex-col items-center justify-center gap-4 z-20">
+              <div class="relative w-20 h-20">
+                <div class="absolute inset-0 rounded-full border-2 border-sky-400/30 animate-ping"></div>
+                <div class="absolute inset-1 rounded-full border-t-2 border-r-2 border-sky-400 animate-spin"></div>
+                <div class="absolute inset-3 rounded-full border-b-2 border-l-2 border-purple-500 animate-spin" style="animation-direction: reverse;"></div>
+                <div class="absolute inset-6 rounded-full bg-gradient-to-tr from-sky-400 to-purple-500 animate-pulse"></div>
+              </div>
+              <div class="text-center px-4">
+                <p id="synthesis-step" class="font-display font-bold text-base text-sky-300 tracking-wide">
+                  Synthesizing Spatial DOM, Three.js Scene &amp; 8D Shaders...
+                </p>
+                <p class="text-xs font-mono text-slate-400 mt-1">
+                  Zero-Login AI Cascade &bull; Excluding Pollinations
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CODE & EXPORT HUB -->
+        <div class="spatial-glass rounded-2xl p-5 border border-sky-400/40 relative overflow-hidden">
+          <div class="tilt-sheen"></div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-500 dark:text-emerald-400 shrink-0">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                    Code &amp; Standalone Bundle Export Hub
+                  </h3>
+                  <span id="export-filename-badge" class="px-2.5 py-0.5 text-[10px] font-mono rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                    aetherion.html
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  Clean, self-contained HTML5 bundle with embedded Three.js 3D hero scene, interactive tier switcher, live metric counters, and glass demo modal. Ready to deploy on GitHub Pages, Vercel, or Netlify.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button id="btn-download-html" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download .html Bundle
+              </button>
+
+              <button id="btn-copy-html" class="px-3.5 py-2.5 rounded-xl spatial-glass hover:border-sky-400 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="copy-btn-label">Copy HTML</span>
+              </button>
+
+              <button id="btn-open-tab" class="px-3.5 py-2.5 rounded-xl spatial-glass hover:border-purple-400 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                New Tab
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- FULL-SCREEN LIVE PREVIEW MODAL -->
+  <div id="fullscreen-modal" class="hidden fixed inset-0 z-50 bg-cosmic-950/95 backdrop-blur-xl flex flex-col">
+    <div class="px-5 py-3 border-b border-sky-500/25 bg-cosmic-900/90 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-display font-bold text-sm text-white tracking-wide" id="modal-brand-title">
+          AETHERION — Edge-to-Edge Live Preview
+        </span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="modal-download-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-xs transition cursor-pointer">
+          Download .html
+        </button>
+        <button id="close-fullscreen-modal" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-400/40 text-xs font-semibold transition cursor-pointer">
+          Close Preview [ESC]
+        </button>
+      </div>
+    </div>
+    <iframe id="fullscreen-frame" title="Full Screen Live Generated Website" class="w-full flex-1 border-0 bg-white" sandbox="allow-scripts allow-same-origin"></iframe>
+  </div>
+
+  <!-- Non-Intrusive Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="spatial-glass px-4 py-3 rounded-xl border border-sky-400/55 flex items-center gap-2.5 text-xs font-medium shadow-2xl">
+      <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+      <span id="toast-text">Action completed</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * AETHERFORGE 8D ULTRA // FLAGSHIP SPATIAL AI WEB-DESIGN STUDIO
+     * ============================================================================
+     */
+
+    // --------------------------------------------------------------------------
+    // 1. WEB AUDIO API SPATIAL SOUNDSCAPE SYNTHESIZER
+    // --------------------------------------------------------------------------
+    class SpatialAudioEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq = 540, type = 'sine', duration = 0.12, gainVal = 0.055, slideTo = null) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      click() {
+        this.playTone(720, 'sine', 0.075, 0.045, 980);
+      }
+
+      synthesizeStart() {
+        this.playTone(280, 'triangle', 0.32, 0.065, 560);
+        setTimeout(() => this.playTone(420, 'sine', 0.28, 0.055, 840), 90);
+        setTimeout(() => this.playTone(560, 'sine', 0.25, 0.05, 1120), 170);
+      }
+
+      synthesizeComplete() {
+        this.playTone(523.25, 'sine', 0.24, 0.06); // C5
+        setTimeout(() => this.playTone(659.25, 'sine', 0.24, 0.06), 75); // E5
+        setTimeout(() => this.playTone(783.99, 'sine', 0.28, 0.065), 150); // G5
+        setTimeout(() => this.playTone(1046.5, 'sine', 0.42, 0.07), 225); // C6
+      }
+
+      downloadWhoosh() {
+        this.playTone(920, 'sine', 0.26, 0.06, 230);
+      }
+    }
+
+    const sfx = new SpatialAudioEngine();
+
+    // --------------------------------------------------------------------------
+    // 2. THREE.JS 3D/8D SPATIAL STUDIO BACKGROUND (2,500 PARTICLES + CRYSTAL KNOT)
+    // --------------------------------------------------------------------------
+    let scene, camera, renderer, particleSystem, knotCore, knotWire, ringOne, ringTwo;
+    let mouseX = 0, mouseY = 0;
+    let surgeFactor = 1.0;
+
+    function initThreeBackground() {
+      const canvas = document.getElementById('cosmic-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 34;
+
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // 2,500 Depth-Sorted Cosmic/Neural Particles
+      const particleCount = 2500;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+
+      const c1 = new THREE.Color(0x38bdf8);
+      const c2 = new THREE.Color(0x6366f1);
+      const c3 = new THREE.Color(0xa855f7);
+
+      for (let i = 0; i < particleCount; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 110;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 75;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 75;
+
+        const r = Math.random();
+        const mixed = r < 0.5 ? c1.clone().lerp(c2, r * 2) : c2.clone().lerp(c3, (r - 0.5) * 2);
+        colors[i * 3] = mixed.r;
+        colors[i * 3 + 1] = mixed.g;
+        colors[i * 3 + 2] = mixed.b;
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const material = new THREE.PointsMaterial({
+        size: 0.22,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.82,
+        blending: THREE.AdditiveBlending
+      });
+
+      particleSystem = new THREE.Points(geometry, material);
+      scene.add(particleSystem);
+
+      // Multi-Layered Architectural Torus-Knot Core
+      const knotGeo = new THREE.TorusKnotGeometry(6.8, 1.85, 140, 24);
+      const knotGlassMat = new THREE.MeshBasicMaterial({
+        color: 0x0ea5e9,
+        transparent: true,
+        opacity: 0.08
+      });
+      knotCore = new THREE.Mesh(knotGeo, knotGlassMat);
+      knotCore.position.set(11, 1.5, -5);
+      scene.add(knotCore);
+
+      const knotWireMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.16
+      });
+      knotWire = new THREE.Mesh(knotGeo, knotWireMat);
+      knotWire.position.copy(knotCore.position);
+      scene.add(knotWire);
+
+      // Orbiting Volumetric Light Rings
+      const r1Geo = new THREE.TorusGeometry(13.2, 0.055, 16, 120);
+      const r1Mat = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.28 });
+      ringOne = new THREE.Mesh(r1Geo, r1Mat);
+      ringOne.position.copy(knotCore.position);
+      ringOne.rotation.x = Math.PI / 3;
+      scene.add(ringOne);
+
+      const r2Geo = new THREE.TorusGeometry(15.6, 0.04, 16, 120);
+      const r2Mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22 });
+      ringTwo = new THREE.Mesh(r2Geo, r2Mat);
+      ringTwo.position.copy(knotCore.position);
+      ringTwo.rotation.y = Math.PI / 4;
+      scene.add(ringTwo);
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animateThree();
+    }
+
+    function triggerGenerationSurge(active) {
+      surgeFactor = active ? 5.5 : 1.0;
+      if (knotWire && ringOne) {
+        knotWire.material.color.setHex(active ? 0xc084fc : (document.documentElement.classList.contains('dark') ? 0x38bdf8 : 0x0284c7));
+        knotWire.material.opacity = active ? 0.34 : 0.16;
+        ringOne.material.opacity = active ? 0.55 : 0.28;
+      }
+    }
+
+    function updateThreeTheme(isDark) {
+      if (!knotWire || !knotCore || !ringOne || !particleSystem) return;
+      if (isDark) {
+        knotWire.material.color.setHex(0x38bdf8);
+        knotCore.material.color.setHex(0x0ea5e9);
+        ringOne.material.color.setHex(0xa855f7);
+        particleSystem.material.opacity = 0.82;
+      } else {
+        knotWire.material.color.setHex(0x0284c7);
+        knotCore.material.color.setHex(0x38bdf8);
+        ringOne.material.color.setHex(0x6366f1);
+        particleSystem.material.opacity = 0.52;
+      }
+    }
+
+    function animateThree() {
+      requestAnimationFrame(animateThree);
+      if (particleSystem) {
+        particleSystem.rotation.y += 0.0007 * surgeFactor;
+        particleSystem.rotation.x += 0.0003 * surgeFactor;
+      }
+      if (knotCore && knotWire) {
+        knotCore.rotation.y += 0.0025 * surgeFactor;
+        knotCore.rotation.x += 0.0016 * surgeFactor;
+        knotWire.rotation.copy(knotCore.rotation);
+      }
+      if (ringOne && ringTwo) {
+        ringOne.rotation.z += 0.0035 * surgeFactor;
+        ringTwo.rotation.x -= 0.0025 * surgeFactor;
+      }
+      if (camera) {
+        camera.position.x += (mouseX * 4.2 - camera.position.x) * 0.04;
+        camera.position.y += (-mouseY * 3.0 - camera.position.y) * 0.04;
+        camera.lookAt(scene.position);
+      }
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. 8D PERSPECTIVE TILT & SPECULAR LIGHT SHEEN
+    // --------------------------------------------------------------------------
+    let spatialTiltEnabled = true;
+
+    function setup8DTilt() {
+      document.querySelectorAll('.spatial-glass').forEach(panel => {
+        panel.addEventListener('mousemove', (e) => {
+          const rect = panel.getBoundingClientRect();
+          const px = ((e.clientX - rect.left) / rect.width) * 100;
+          const py = ((e.clientY - rect.top) / rect.height) * 100;
+          panel.style.setProperty('--mx', `${px}%`);
+          panel.style.setProperty('--my', `${py}%`);
+
+          if (panel.classList.contains('tilt-card') && spatialTiltEnabled && window.innerWidth >= 1024) {
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            panel.style.transform = `perspective(1300px) rotateY(${x * 4.2}deg) rotateX(${-y * 4.2}deg)`;
+          }
+        });
+
+        panel.addEventListener('mouseleave', () => {
+          if (panel.classList.contains('tilt-card')) {
+            panel.style.transform = 'perspective(1300px) rotateY(0deg) rotateX(0deg)';
+          }
+        });
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. CURATED ONE-CLICK BLUEPRINTS
+    // --------------------------------------------------------------------------
+    const BLUEPRINTS = {
+      'neural-saas': {
+        brand: 'AETHERION',
+        tagline: 'Autonomous Spatial Intelligence',
+        prompt: 'Enterprise neural cloud orchestration with real-time latency telemetry and zero-trust enclaves.',
+        category: 'ai-saas',
+        aesthetic: 'obsidian-8d',
+        palette: 'cyan-violet',
+        layout: '3d-bento',
+        typography: 'space-inter',
+        motion: 'flagship-8d',
+        modules: { hero3d: true, pricing: true, bento: true, metrics: true, modal: true }
+      },
+      'luxury-spatial': {
+        brand: 'SOLARIS ATELIER',
+        tagline: 'Sculpting Volumetric Digital Worlds',
+        prompt: 'Bespoke architectural digital experiences, WebGL spatial flagships, and kinetic luxury identity.',
+        category: 'studio-3d',
+        aesthetic: 'frosted-sky',
+        palette: 'sapphire-azure',
+        layout: 'split-dock',
+        typography: 'syne-jakarta',
+        motion: 'flagship-8d',
+        modules: { hero3d: true, pricing: true, bento: true, metrics: true, modal: true }
+      },
+      'cyber-synth': {
+        brand: 'KINETIX LABS',
+        tagline: 'Neural Audio & Spatial Hardware',
+        prompt: 'Precision-milled titanium audio synthesizers with tactile haptic feedback and spatial DSP.',
+        category: 'luxury-product',
+        aesthetic: 'cyber-neon',
+        palette: 'emerald-gold',
+        layout: 'configurator-cards',
+        typography: 'outfit-mono',
+        motion: 'flagship-8d',
+        modules: { hero3d: true, pricing: true, bento: true, metrics: true, modal: true }
+      },
+      'quantum-fintech': {
+        brand: 'VORTEX PROTOCOL',
+        tagline: 'Zero-Knowledge Institutional Liquidity',
+        prompt: 'Sub-second cross-chain settlement, quantum-resistant custody vaults, and programmatic yield.',
+        category: 'web3-quantum',
+        aesthetic: 'holo-aurora',
+        palette: 'rose-indigo',
+        layout: 'cinematic-timeline',
+        typography: 'cinzel-manrope',
+        motion: 'balanced-3d',
+        modules: { hero3d: true, pricing: true, bento: true, metrics: true, modal: true }
+      }
+    };
+
+    function applyBlueprint(key) {
+      const bp = BLUEPRINTS[key];
+      if (!bp) return;
+      document.getElementById('input-brand').value = bp.brand;
+      document.getElementById('input-tagline').value = bp.tagline;
+      document.getElementById('input-custom-prompt').value = bp.prompt;
+      document.getElementById('select-category').value = bp.category;
+      document.getElementById('select-aesthetic').value = bp.aesthetic;
+      document.getElementById('select-palette').value = bp.palette;
+      document.getElementById('select-layout').value = bp.layout;
+      document.getElementById('select-typography').value = bp.typography;
+      document.getElementById('select-motion').value = bp.motion;
+      document.getElementById('mod-3d-hero').checked = bp.modules.hero3d;
+      document.getElementById('mod-pricing').checked = bp.modules.pricing;
+      document.getElementById('mod-bento').checked = bp.modules.bento;
+      document.getElementById('mod-metrics').checked = bp.modules.metrics;
+      document.getElementById('mod-modal').checked = bp.modules.modal;
+      runGeneration(false);
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. AGENCY-LEVEL PROCEDURAL 8D ARCHITECTURAL ENGINE
+    //    Synthesizes complete, multi-section standalone HTML5/CSS3/JS webpages
+    //    with embedded Three.js 3D hero scenes, custom SVG brand emblems,
+    //    interactive pricing switchers, animated counters, and demo modals.
+    // --------------------------------------------------------------------------
+    const CHROMATIC_THEMES = {
+      'cyan-violet': {
+        primary: '#38bdf8',
+        secondary: '#a855f7',
+        accent: '#22d3ee',
+        glow: 'rgba(56, 189, 248, 0.36)',
+        grad: 'linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #a855f7 100%)',
+        hex1: '0x38bdf8',
+        hex2: '0xa855f7'
+      },
+      'sapphire-azure': {
+        primary: '#0284c7',
+        secondary: '#3b82f6',
+        accent: '#06b6d4',
+        glow: 'rgba(2, 132, 199, 0.30)',
+        grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 50%, #4f46e5 100%)',
+        hex1: '0x0284c7',
+        hex2: '0x3b82f6'
+      },
+      'emerald-gold': {
+        primary: '#10b981',
+        secondary: '#f59e0b',
+        accent: '#34d399',
+        glow: 'rgba(16, 185, 129, 0.34)',
+        grad: 'linear-gradient(135deg, #10b981 0%, #14b8a6 50%, #f59e0b 100%)',
+        hex1: '0x10b981',
+        hex2: '0xf59e0b'
+      },
+      'rose-indigo': {
+        primary: '#f43f5e',
+        secondary: '#6366f1',
+        accent: '#fb7185',
+        glow: 'rgba(244, 63, 94, 0.35)',
+        grad: 'linear-gradient(135deg, #f43f5e 0%, #d946ef 50%, #6366f1 100%)',
+        hex1: '0xf43f5e',
+        hex2: '0x6366f1'
+      },
+      'titanium-ice': {
+        primary: '#94a3b8',
+        secondary: '#38bdf8',
+        accent: '#e2e8f0',
+        glow: 'rgba(148, 163, 184, 0.30)',
+        grad: 'linear-gradient(135deg, #cbd5e1 0%, #94a3b8 50%, #38bdf8 100%)',
+        hex1: '0x94a3b8',
+        hex2: '0x38bdf8'
+      }
+    };
+
+    const ARCHETYPE_DATA = {
+      'ai-saas': {
+        badge: 'NEURAL CLOUD OS // v5.2',
+        lead: 'Orchestrate autonomous multi-modal agents across distributed edge clusters with sub-10ms spatial latency and verifiable zero-trust cryptography.',
+        cta1: 'Deploy Neural Cluster',
+        cta2: 'Explore Interactive Specs',
+        metrics: [
+          { num: 8.4, suffix: ' ms', label: 'Global P99 Latency' },
+          { num: 148, suffix: 'K+', label: 'Active Edge Nodes' },
+          { num: 99.99, suffix: '%', label: 'Enterprise Uptime SLA' },
+          { num: 4.2, suffix: 'B', label: 'Daily Inferences' }
+        ],
+        features: [
+          { tag: 'TENSOR MESH', title: '8D Autonomous Routing', desc: 'Self-healing neural pathways dynamically balance inference loads across global GPU clusters in real time.' },
+          { tag: 'ENCLAVE VAULT', title: 'Zero-Knowledge Memory', desc: 'Persistent vector context encrypted end-to-end with hardware-isolated cryptographic attestation.' },
+          { tag: 'TELEMETRY', title: 'Holographic Trace Inspector', desc: 'Visualize token streams, reasoning branches, and latency waterfalls inside a live spatial graph.' },
+          { tag: 'EDGE SDK', title: 'Universal API Synthesis', desc: 'Drop-in TypeScript, Python, and Rust bindings with automatic streaming retries and schema validation.' }
+        ],
+        testimonial: {
+          quote: 'Migrating our autonomous agent pipeline cut P99 latency by 64% within 48 hours while giving our engineers complete spatial observability.',
+          author: 'Elena Rostova',
+          role: 'VP of AI Infrastructure, Hyperion Systems'
+        },
+        tiers: [
+          { name: 'Developer Node', monthly: 0, annual: 0, desc: 'For rapid prototyping and solo spatial builders.', perks: ['250K Neural Tokens / mo', '3 Autonomous Agent Workers', 'Community Telemetry Access'] },
+          { name: 'Quantum Scale', monthly: 79, annual: 59, featured: true, desc: 'For high-throughput production AI applications.', perks: ['Unlimited Spatial Workflows', 'Dedicated Edge GPU Mesh', 'SOC2 Type II & Custom Models'] },
+          { name: 'Sovereign Mesh', monthly: 349, annual: 279, desc: 'For global enterprises requiring private VPCs.', perks: ['Air-Gapped VPC Deployment', '24/7 Principal Architect SLA', 'Custom Fine-Tuning Pipelines'] }
+        ]
+      },
+      'studio-3d': {
+        badge: 'SPATIAL EXPERIENCE COLLECTIVE',
+        lead: 'We sculpt interactive WebGL flagships, volumetric brand identities, and kinetic digital realities engineered for the spatial computing era.',
+        cta1: 'Launch 8D Showreel',
+        cta2: 'Book Discovery Sprint',
+        metrics: [
+          { num: 32, suffix: 'x', label: 'Awwwards & FWA Honors' },
+          { num: 120, suffix: ' FPS', label: 'Target Shader Frame Rate' },
+          { num: 94, suffix: '+', label: 'Global Flagship Launches' },
+          { num: 3.8, suffix: 'x', label: 'Avg. Conversion Lift' }
+        ],
+        features: [
+          { tag: 'GLSL / THREE.JS', title: 'Volumetric Real-Time Shaders', desc: 'Bespoke raymarched glass refraction and procedural particle fields optimized for instant mobile and desktop load.' },
+          { tag: 'SONIC UX', title: 'Generative Spatial Audio', desc: 'Procedural Web Audio soundscapes harmonized with cursor velocity, scroll depth, and user interactions.' },
+          { tag: 'MOTION SYSTEMS', title: 'Kinetic Variable Typography', desc: 'Physics-driven spring animations and variable font axes responding organically to viewport telemetry.' },
+          { tag: 'DESIGN SYSTEMS', title: 'Multi-Platform Component Kits', desc: 'Unified Figma and production React/HTML5 spatial token libraries built for long-term scalability.' }
+        ],
+        testimonial: {
+          quote: 'Their spatial redesign transformed our product launch into an unforgettable interactive experience—doubling enterprise demo requests in week one.',
+          author: 'Marcus Vance',
+          role: 'Chief Design Officer, Lumina Spatial'
+        },
+        tiers: [
+          { name: 'Identity Sprint', monthly: 4800, annual: 4200, desc: '2-week rapid 3D visual identity & prototype.', perks: ['Custom 3D Hero Concept', 'Interactive WebGL Prototype', 'Complete Spatial Design Tokens'] },
+          { name: 'Flagship Launch', monthly: 14500, annual: 12500, featured: true, desc: 'End-to-end bespoke 8D flagship website.', perks: ['Full Multi-Page 3D Web Build', 'Custom GLSL Shaders & Audio', 'Sub-Second Core Web Vitals'] },
+          { name: 'Embedded Lab', monthly: 8200, annual: 6900, desc: 'Ongoing monthly creative engineering partner.', perks: ['Dedicated Creative Technologist', 'Continuous Campaign Drops', 'Priority R&D Shader Access'] }
+        ]
+      },
+      'luxury-product': {
+        badge: 'EDITION 01 // TITANIUM SERIES',
+        lead: 'Precision-milled Grade-5 titanium fused with ambient neural sensors and spatial acoustic drivers. Crafted to elevate human focus and flow.',
+        cta1: 'Reserve Founder Edition',
+        cta2: 'Explore Hardware Specs',
+        metrics: [
+          { num: 18.5, suffix: ' g', label: 'Featherweight Chassis' },
+          { num: 14, suffix: ' Days', label: 'Continuous Battery Life' },
+          { num: 16, suffix: '-Ch', label: 'Biometric Neural Array' },
+          { num: 0.02, suffix: ' mm', label: 'CNC Milling Tolerance' }
+        ],
+        features: [
+          { tag: 'AEROSPACE ALLOY', title: 'Grade-5 DLC Titanium', desc: 'Diamond-like carbon micro-blasted finish resists scratches while remaining warm and weightless on skin.' },
+          { tag: 'NEURO-ACOUSTICS', title: 'Binaural Focus Entrainment', desc: 'Subtle haptic and acoustic micro-frequencies guide brainwaves into deep creative concentration.' },
+          { tag: 'MAGLEV POWER', title: 'Zero-Contact Levitation Dock', desc: 'Anodized aluminum induction base suspends your device mid-air while fast-charging in 35 minutes.' },
+          { tag: 'PRIVACY FIRST', title: 'On-Device Neural Core', desc: 'All biometric telemetry is processed locally on dedicated silicon—never uploaded to external clouds.' }
+        ],
+        testimonial: {
+          quote: 'The industrial craftsmanship rivals Swiss horology, while the ambient focus mode has become indispensable to my daily engineering workflow.',
+          author: 'Dr. Kenji Takahashi',
+          role: 'Principal Hardware Architect, Kyoto Robotics'
+        },
+        tiers: [
+          { name: 'Core Titanium', monthly: 349, annual: 299, desc: 'Brushed natural titanium with induction puck.', perks: ['Grade-5 Titanium Chassis', 'Magnetic Induction Charger', '2-Year Global Warranty'] },
+          { name: 'Founder Obsidian', monthly: 499, annual: 449, featured: true, desc: 'Laser-serialized matte obsidian + MagLev dock.', perks: ['Serialized Founder Edition', 'MagLev Levitating Charger', 'Lifetime Neural Suite Access'] },
+          { name: 'Studio Duo', monthly: 899, annual: 799, desc: 'Two complete Founder systems for teams or couples.', perks: ['2x Founder Edition Devices', 'Dual MagLev Charging Base', 'Priority Concierge Replacement'] }
+        ]
+      },
+      'web3-quantum': {
+        badge: 'POST-QUANTUM LIQUIDITY LAYER',
+        lead: 'Sub-second cross-chain settlement, lattice-encrypted institutional vaults, and autonomous yield routing unified in one self-sovereign interface.',
+        cta1: 'Launch Protocol App',
+        cta2: 'Inspect Security Audit',
+        metrics: [
+          { num: 3.42, suffix: 'B', label: 'Total Value Locked ($)' },
+          { num: 380, suffix: ' ms', label: 'Deterministic Finality' },
+          { num: 0.01, suffix: '%', label: 'Zero-Slippage Fee' },
+          { num: 18, suffix: '+', label: 'Connected L1/L2 Networks' }
+        ],
+        features: [
+          { tag: 'LATTICE CRYPTO', title: 'Quantum-Resistant Custody', desc: 'NIST-aligned post-quantum signature schemes safeguard treasury assets against future compute threats.' },
+          { tag: 'ALGO TREASURY', title: 'Autonomous Yield Synthesis', desc: 'Real-time liquidity engines rebalance capital across audited pools for optimal risk-adjusted returns.' },
+          { tag: 'MEV SHIELD', title: 'Encrypted Intent Mempool', desc: 'Zero-knowledge order batching eliminates front-running and sandwich attacks on every swap.' },
+          { tag: 'GLOBAL CARD', title: 'Instant Settlement Metal Card', desc: 'Spend on-chain balances globally with real-time conversion and automated tax ledger exports.' }
+        ],
+        testimonial: {
+          quote: 'Deterministic 380ms finality paired with institutional MPC governance made this the clear choice for our $180M treasury deployment.',
+          author: 'Sophia Lindqvist',
+          role: 'Managing Partner, Nordic Digital Capital'
+        },
+        tiers: [
+          { name: 'Sovereign Wallet', monthly: 0, annual: 0, desc: 'Self-custody multi-chain portfolio & staking.', perks: ['Non-Custodial MPC Vault', 'Native Multi-Chain Staking', 'Virtual Quantum Debit Card'] },
+          { name: 'Pro Desk', monthly: 49, annual: 39, featured: true, desc: 'Zero-gas MEV protection & AI risk analytics.', perks: ['Gasless MEV-Shielded Swaps', 'Real-Time Risk Telemetry', 'Brushed Titanium Metal Card'] },
+          { name: 'Institutional', monthly: 499, annual: 399, desc: 'Custom governance policies & dedicated liquidity.', perks: ['Multi-Sig Quorum Controls', 'Automated Audit & Tax API', '24/7 Dedicated Liquidity Desk'] }
+        ]
+      },
+      'exec-portfolio': {
+        badge: 'PRINCIPAL ARCHITECT & FOUNDER',
+        lead: 'Designing resilient distributed systems, spatial interfaces, and zero-to-one AI products for category-defining technology companies.',
+        cta1: 'View Selected Works',
+        cta2: 'Schedule Executive Call',
+        metrics: [
+          { num: 12, suffix: '+ Yrs', label: 'Systems Leadership' },
+          { num: 45, suffix: 'M+', label: 'End Users Reached' },
+          { num: 4, suffix: '', label: 'Acquired Ventures' },
+          { num: 19, suffix: '', label: 'Design & Tech Patents' }
+        ],
+        features: [
+          { tag: '01 // ARCHITECTURE', title: 'Zero-to-One Product Strategy', desc: 'Translating frontier research into intuitive, high-converting flagship software products.' },
+          { tag: '02 // SYSTEMS', title: 'Distributed Cloud & AI Scale', desc: 'Architecting low-latency inference pipelines and resilient multi-region infrastructure.' },
+          { tag: '03 // DESIGN', title: 'Spatial & Kinetic Interfaces', desc: 'Bridging executive product vision with hands-on WebGL, TypeScript, and design system craft.' },
+          { tag: '04 // ADVISORY', title: 'Board & Technical Diligence', desc: 'Advising venture funds and Series A–C founders on AI moats, talent, and architecture.' }
+        ],
+        testimonial: {
+          quote: 'A rare leader who can debate distributed consensus at the whiteboard in the morning and ship a pixel-accurate 3D prototype by evening.',
+          author: 'David Thorne',
+          role: 'General Partner, Horizon Frontier Ventures'
+        },
+        tiers: [
+          { name: 'Advisory Retainer', monthly: 3500, annual: 2900, desc: 'Monthly strategic architecture & design reviews.', perks: ['Bi-Weekly Architecture Sessions', 'Async Slack / Loom Access', 'Hiring & Org Topgrading'] },
+          { name: 'Fractional Principal', monthly: 9500, annual: 8200, featured: true, desc: 'Hands-on 0-to-1 flagship product leadership.', perks: ['Embedded Product & Tech Lead', 'Full Design System & Prototype', 'Investor Deck & Demo Prep'] },
+          { name: 'Keynote & Workshop', monthly: 5000, annual: 4500, desc: 'Executive AI & spatial computing intensive.', perks: ['Custom Half-Day Team Lab', 'Interactive AI Roadmap', 'Follow-Up Execution Audit'] }
+        ]
+      },
+      'edtech-academy': {
+        badge: 'ADAPTIVE SPATIAL ACADEMY',
+        lead: 'Master frontier AI engineering, GLSL shaders, and distributed algorithms inside interactive 3D browser labs guided by a Socratic AI mentor.',
+        cta1: 'Start Free 3D Lab',
+        cta2: 'Explore Curriculum',
+        metrics: [
+          { num: 340, suffix: 'K+', label: 'Global Builders' },
+          { num: 480, suffix: '+', label: 'Interactive 3D Labs' },
+          { num: 94.8, suffix: '%', label: 'Course Mastery Rate' },
+          { num: 4.95, suffix: '/5', label: 'Learner Rating' }
+        ],
+        features: [
+          { tag: 'BROWSER SANDBOX', title: 'Zero-Setup Interactive Labs', desc: 'Compile neural nets, shaders, and distributed consensus simulations directly in your browser.' },
+          { tag: 'AI MENTOR', title: 'Adaptive Socratic Tutor', desc: 'Real-time code diagnostics and personalized challenges calibrated to your exact mastery curve.' },
+          { tag: 'VISUAL THEORY', title: '3D Mathematical Intuition', desc: 'Manipulate tensors, eigenvalues, and lighting vectors in interactive spatial viewports.' },
+          { tag: 'CREDENTIALS', title: 'Cryptographic Skill Proofs', desc: 'Earn verifiable portfolio artifacts recognized by top AI labs and engineering teams.' }
+        ],
+        testimonial: {
+          quote: 'Seeing transformers and attention matrices come alive in 3D completely transformed my intuition—I landed my senior ML role two months later.',
+          author: 'Priya Nair',
+          role: 'Senior Machine Learning Engineer, Bengaluru'
+        },
+        tiers: [
+          { name: 'Explorer', monthly: 0, annual: 0, desc: 'Foundational interactive modules & community.', perks: ['30 Core 3D Interactive Labs', 'Weekly Live Study Streams', 'Community Discord Access'] },
+          { name: 'Architect Pro', monthly: 39, annual: 29, featured: true, desc: 'Unlimited access to all 480+ labs & AI mentor.', perks: ['All 480+ Spatial Labs', '24/7 Socratic AI Code Mentor', 'Verified Portfolio Certificates'] },
+          { name: 'Enterprise Team', monthly: 149, annual: 119, desc: 'Upskill engineering orgs with custom tracks.', perks: ['Custom Skill Pathways', 'Team Mastery Analytics', '1-on-1 Principal Code Reviews'] }
+        ]
+      },
+      'cinematic-commerce': {
+        badge: 'AUTUMN / WINTER // 2026 DROP',
+        lead: 'Technical outerwear engineered with breathable graphene membranes, ultrasonic seam sealing, and modular magnetic storm hoods.',
+        cta1: 'Shop Capsule Collection',
+        cta2: 'Inspect 360° Garment',
+        metrics: [
+          { num: 30, suffix: 'K mm', label: 'Hydrostatic Waterproofing' },
+          { num: 310, suffix: ' g', label: 'Ultralight Shell Weight' },
+          { num: 100, suffix: '%', label: 'Recycled Technical Nylon' },
+          { num: 48, suffix: ' Hr', label: 'Global Express Dispatch' }
+        ],
+        features: [
+          { tag: 'GRAPHENE MEMBRANE', title: 'Adaptive Thermoregulation', desc: 'Micro-porous graphene lattice redistributes body heat in sub-zero winds while venting excess vapor.' },
+          { tag: 'SONIC WELDING', title: 'Zero-Stitch Seam Architecture', desc: 'Ultrasonic bonding eliminates needle perforations for impenetrable weather protection.' },
+          { tag: 'FIDLOCK MAGNETICS', title: 'One-Handed Storm Closures', desc: 'Aerospace magnetic buckles snap shut effortlessly even while wearing heavy alpine gloves.' },
+          { tag: 'LIFETIME REPAIR', title: 'Circular Garment Guarantee', desc: 'Every serialized shell includes complimentary lifetime membrane restoration and hardware service.' }
+        ],
+        testimonial: {
+          quote: 'Tested across three weeks of Patagonian sleet and Tokyo downpours—featherlight, architectural silhouette, and completely impervious to wind.',
+          author: 'Soren Lindholm',
+          role: 'Expedition Photographer & Industrial Designer'
+        },
+        tiers: [
+          { name: 'Aero Shell V1', monthly: 420, annual: 380, desc: 'Ultralight 3-layer storm shell in Matte Slate.', perks: ['30K Waterproof Membrane', 'Ultrasonic Welded Seams', 'Lifetime Repair Warranty'] },
+          { name: 'Apex Modular Parka', monthly: 680, annual: 590, featured: true, desc: '3-in-1 thermal system with removable down liner.', perks: ['Graphene Shell + Down Core', 'Fidlock Magnetic Storm Hood', 'Serialized Metal Garment Tag'] },
+          { name: 'Expedition Kit', monthly: 950, annual: 840, desc: 'Complete shell, insulated mid-layer & dry pack.', perks: ['Apex Parka + Storm Trousers', '28L Submersible Tech Pack', 'Priority Global Express'] }
+        ]
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Generates a bespoke geometric SVG brand emblem based on brand string
+    function generateBrandSVG(brand, palette) {
+      const seed = Array.from(brand).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const rot = (seed % 4) * 15;
+      return `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="transform:rotate(${rot}deg)">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="${palette.primary}"/>
+            <stop offset="100%" stop-color="${palette.secondary}"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="24" height="24" rx="7" stroke="url(#brandGrad)" stroke-width="2.4"/>
+        <polygon points="16,8 24,16 16,24 8,16" fill="url(#brandGrad)" fill-opacity="0.85"/>
+        <circle cx="16" cy="16" r="2.5" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    function buildFlagship8DHTML(config) {
+      const palette = CHROMATIC_THEMES[config.palette] || CHROMATIC_THEMES['cyan-violet'];
+      const data = ARCHETYPE_DATA[config.category] || ARCHETYPE_DATA['ai-saas'];
+      const brand = (config.brand || 'AETHERION').trim();
+      const tagline = (config.tagline || 'Autonomous Spatial Intelligence').trim();
+      const customNote = (config.customPrompt || '').trim();
+
+      const isLight = config.aesthetic === 'frosted-sky' || config.aesthetic === 'swiss-luxury';
+      const bgMain = isLight ? '#eef7ff' : (config.aesthetic === 'brutalist-luxe' ? '#070708' : '#03050e');
+      const bgSurface = isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(10, 16, 40, 0.68)';
+      const textMain = isLight ? '#0f172a' : '#f8fafc';
+      const textMuted = isLight ? '#475569' : '#94a3b8';
+      const borderCol = isLight ? 'rgba(2, 132, 199, 0.25)' : 'rgba(56, 189, 248, 0.26)';
+
+      const fontMap = {
+        'space-inter': {
+          url: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap',
+          head: "'Space Grotesk', sans-serif",
+          body: "'Inter', sans-serif"
+        },
+        'syne-jakarta': {
+          url: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap',
+          head: "'Syne', sans-serif",
+          body: "'Plus Jakarta Sans', sans-serif"
+        },
+        'outfit-mono': {
+          url: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700&display=swap',
+          head: "'Outfit', sans-serif",
+          body: "'JetBrains Mono', monospace"
+        },
+        'cinzel-manrope': {
+          url: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap',
+          head: "'Cinzel', serif",
+          body: "'Manrope', sans-serif"
+        }
+      };
+      const fonts = fontMap[config.typography] || fontMap['space-inter'];
+      const brandSvg = generateBrandSVG(brand, palette);
+
+      const words = tagline.split(' ');
+      const headLead = words.length > 1 ? words.slice(0, -1).join(' ') : tagline;
+      const headAccent = words.length > 1 ? words[words.length - 1] : '';
+
+      const enable3D = config.modules.hero3d && config.motion !== 'crisp-micro';
+      const enableTilt = config.motion !== 'crisp-micro';
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(brand)} — ${escapeHtml(tagline)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="${fonts.url}" rel="stylesheet" />
+  ${enable3D ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>' : ''}
+  <style>
+    :root {
+      --bg: ${bgMain};
+      --surface: ${bgSurface};
+      --text: ${textMain};
+      --muted: ${textMuted};
+      --primary: ${palette.primary};
+      --secondary: ${palette.secondary};
+      --accent: ${palette.accent};
+      --glow: ${palette.glow};
+      --grad: ${palette.grad};
+      --border: ${borderCol};
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: ${fonts.body};
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* Full-Viewport 3D Spatial Canvas */
+    #hero-3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.26;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .glow-a { top: -140px; right: -100px; background: var(--primary); }
+    .glow-b { bottom: -160px; left: -120px; background: var(--secondary); }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Glassmorphism & 8D Tilt Cards */
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.24);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-panel:hover {
+      border-color: var(--primary);
+      box-shadow: 0 28px 65px var(--glow);
+    }
+
+    /* Sticky Spatial Navigation */
+    header {
+      position: sticky;
+      top: 16px;
+      z-index: 40;
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: ${fonts.head};
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-menu a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-menu a:hover { color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+    }
+    .btn-primary {
+      background: var(--grad);
+      color: #ffffff;
+      box-shadow: 0 12px 32px var(--glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* Hero Stage */
+    .hero-section {
+      padding: 86px 0 64px;
+      display: grid;
+      grid-template-columns: ${config.layout === 'split-dock' || config.layout === 'configurator-cards' ? '1.15fr 0.85fr' : '1fr'};
+      gap: 44px;
+      align-items: center;
+      text-align: ${config.layout === 'split-dock' || config.layout === 'configurator-cards' ? 'left' : 'center'};
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.08);
+      margin-bottom: 22px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+    }
+    h1 {
+      font-family: ${fonts.head};
+      font-size: clamp(2.6rem, 5.4vw, 4.75rem);
+      font-weight: 700;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      margin-bottom: 22px;
+    }
+    .grad-accent {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-lead {
+      font-size: clamp(1.05rem, 1.7vw, 1.24rem);
+      color: var(--muted);
+      max-width: ${config.layout === 'split-dock' || config.layout === 'configurator-cards' ? '580px' : '740px'};
+      margin: ${config.layout === 'split-dock' || config.layout === 'configurator-cards' ? '0 0 34px' : '0 auto 36px'};
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: ${config.layout === 'split-dock' || config.layout === 'configurator-cards' ? 'flex-start' : 'center'};
+    }
+
+    /* Interactive Spatial Configurator / Telemetry Dock */
+    .spatial-dock {
+      border-radius: 26px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .dock-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+    .dock-fill {
+      height: 100%;
+      width: 86%;
+      background: var(--grad);
+      border-radius: 999px;
+    }
+
+    /* Live Metrics Counter Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+      margin: 24px 0 76px;
+    }
+    .metric-box {
+      border-radius: 22px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: ${fonts.head};
+      font-size: 2.3rem;
+      font-weight: 700;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .metric-lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+
+    /* Bento Architecture Grid */
+    .section-title {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 48px;
+    }
+    .section-title h2 {
+      font-family: ${fonts.head};
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      margin-bottom: 12px;
+    }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 22px;
+      margin-bottom: 84px;
+    }
+    .bento-item {
+      border-radius: 24px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bento-badge {
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .bento-item h3 {
+      font-family: ${fonts.head};
+      font-size: 1.35rem;
+    }
+    .bento-item p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Executive Testimonial Banner */
+    .quote-banner {
+      border-radius: 26px;
+      padding: 40px 36px;
+      margin-bottom: 84px;
+      text-align: center;
+    }
+    .quote-text {
+      font-family: ${fonts.head};
+      font-size: clamp(1.25rem, 2.3vw, 1.7rem);
+      max-width: 820px;
+      margin: 0 auto 18px;
+      line-height: 1.45;
+    }
+
+    /* Interactive Pricing / Tier Switcher */
+    .billing-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 14px;
+      margin-top: 18px;
+    }
+    .bill-btn {
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .bill-btn.active {
+      background: var(--grad);
+      color: #ffffff;
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+      margin-bottom: 92px;
+    }
+    .tier-card {
+      border-radius: 26px;
+      padding: 34px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tier-card.featured {
+      border: 2px solid var(--primary);
+      box-shadow: 0 28px 65px var(--glow);
+    }
+    .tier-price {
+      font-family: ${fonts.head};
+      font-size: 2.75rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+    }
+    .tier-price span {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .tier-perks {
+      list-style: none;
+      margin: 22px 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tier-perks li {
+      font-size: 0.92rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tier-perks li::before {
+      content: "✦";
+      color: var(--primary);
+    }
+
+    /* Glass Contact / Demo Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 5, 14, 0.82);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      border-radius: 24px;
+      padding: 32px;
+      position: relative;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--text);
+      font-family: inherit;
+      margin-top: 6px;
+      margin-bottom: 16px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-section { grid-template-columns: 1fr; text-align: center; padding-top: 52px; }
+      .hero-lead { margin: 0 auto 30px; }
+      .hero-cta-row { justify-content: center; }
+      .nav-menu { display: none; }
+    }
+  </style>
+</head>
+<body>
+  ${enable3D ? '<canvas id="hero-3d-canvas"></canvas>' : ''}
+  <div class="ambient-glow glow-a"></div>
+  <div class="ambient-glow glow-b"></div>
+
+  <div class="wrap">
+    <!-- Sticky Glass Header -->
+    <header class="glass-panel">
+      <a href="#" class="brand-lockup">
+        ${brandSvg}
+        <span>${escapeHtml(brand)}</span>
+      </a>
+      <nav class="nav-menu">
+        ${config.modules.bento ? '<a href="#architecture">Architecture</a>' : ''}
+        ${config.modules.metrics ? '<a href="#telemetry">Telemetry</a>' : ''}
+        ${config.modules.pricing ? '<a href="#pricing">Access Tiers</a>' : ''}
+      </nav>
+      <button class="btn btn-primary open-demo-btn" style="padding: 10px 20px; font-size: 0.88rem;">
+        ${escapeHtml(data.cta1)}
+      </button>
+    </header>
+
+    <!-- Hero Viewport -->
+    <section class="hero-section">
+      <div>
+        <div class="pill-badge">
+          <span class="pulse-dot"></span>
+          ${escapeHtml(data.badge)}
+        </div>
+        <h1>
+          ${escapeHtml(headLead)}
+          ${headAccent ? `<span class="grad-accent">${escapeHtml(headAccent)}</span>` : ''}
+        </h1>
+        <p class="hero-lead">
+          ${escapeHtml(data.lead)}
+          ${customNote ? `<br/><span style="color:var(--primary); font-size:0.95rem;">${escapeHtml(customNote)}</span>` : ''}
+        </p>
+        <div class="hero-cta-row">
+          <button class="btn btn-primary open-demo-btn">${escapeHtml(data.cta1)}</button>
+          <a href="#architecture" class="btn btn-outline">${escapeHtml(data.cta2)}</a>
+        </div>
+      </div>
+
+      ${config.layout === 'split-dock' || config.layout === 'configurator-cards' ? `
+      <div class="glass-panel spatial-dock tilt-target">
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-family:monospace; color:var(--muted);">
+          <span>SPATIAL TELEMETRY // LIVE</span>
+          <span style="color:var(--primary);">99.99% OPTIMAL</span>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+            <span>Neural Compute Efficiency</span>
+            <strong style="color:var(--primary);">98.4%</strong>
+          </div>
+          <div class="dock-bar"><div class="dock-fill"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+            <span>Spatial Shader Throughput</span>
+            <strong style="color:var(--secondary);">120 FPS</strong>
+          </div>
+          <div class="dock-bar"><div class="dock-fill" style="width:94%;"></div></div>
+        </div>
+        <div style="padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.82rem; color:var(--muted);">Interactive 8D Core Active</span>
+          <button class="btn btn-outline open-demo-btn" style="padding:7px 14px; font-size:0.8rem;">Inspect Node</button>
+        </div>
+      </div>` : ''}
+    </section>
+
+    ${config.modules.metrics ? `
+    <!-- Live Metrics Counter Strip -->
+    <section id="telemetry" class="metrics-grid">
+      ${data.metrics.map(m => `
+        <div class="glass-panel metric-box tilt-target">
+          <div class="metric-val" data-target="${m.num}" data-suffix="${escapeHtml(m.suffix)}">0${escapeHtml(m.suffix)}</div>
+          <div class="metric-lbl">${escapeHtml(m.label)}</div>
+        </div>
+      `).join('')}
+    </section>` : ''}
+
+    ${config.modules.bento ? `
+    <!-- Feature Bento Grid -->
+    <section id="architecture">
+      <div class="section-title">
+        <h2>Engineered for <span class="grad-accent">Spatial Scale</span></h2>
+        <p style="color:var(--muted);">Modular architecture uniting hardware-accelerated 3D rendering with zero-trust performance.</p>
+      </div>
+      <div class="bento-grid">
+        ${data.features.map(f => `
+          <article class="glass-panel bento-item tilt-target">
+            <span class="bento-badge">${escapeHtml(f.tag)}</span>
+            <h3>${escapeHtml(f.title)}</h3>
+            <p>${escapeHtml(f.desc)}</p>
+          </article>
+        `).join('')}
+      </div>
+    </section>` : ''}
+
+    <!-- Executive Social Proof -->
+    <section class="glass-panel quote-banner">
+      <p class="quote-text">&ldquo;${escapeHtml(data.testimonial.quote)}&rdquo;</p>
+      <div style="font-weight:700; color:var(--primary);">${escapeHtml(data.testimonial.author)}</div>
+      <div style="font-size:0.85rem; color:var(--muted);">${escapeHtml(data.testimonial.role)}</div>
+    </section>
+
+    ${config.modules.pricing ? `
+    <!-- Interactive Pricing / Tier Switcher -->
+    <section id="pricing">
+      <div class="section-title">
+        <h2>Transparent <span class="grad-accent">Access Protocols</span></h2>
+        <p style="color:var(--muted);">Switch between monthly and annual deployment cycles with instant provisioning.</p>
+        <div class="glass-panel billing-toggle">
+          <button type="button" class="bill-btn active" data-cycle="monthly">Monthly Cycle</button>
+          <button type="button" class="bill-btn" data-cycle="annual">Annual (-20%)</button>
+        </div>
+      </div>
+      <div class="tiers-grid">
+        ${data.tiers.map(t => `
+          <div class="glass-panel tier-card tilt-target ${t.featured ? 'featured' : ''}">
+            <div>
+              <div style="font-weight:700; color:${t.featured ? 'var(--primary)' : 'var(--muted)'}; font-size:0.95rem;">
+                ${escapeHtml(t.name)}
+              </div>
+              <div class="tier-price" data-monthly="${t.monthly}" data-annual="${t.annual}">
+                $${t.monthly} <span>/cycle</span>
+              </div>
+              <p style="font-size:0.88rem; color:var(--muted);">${escapeHtml(t.desc)}</p>
+              <ul class="tier-perks">
+                ${t.perks.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+              </ul>
+            </div>
+            <button class="btn ${t.featured ? 'btn-primary' : 'btn-outline'} open-demo-btn" style="width:100%;">
+              Select ${escapeHtml(t.name)}
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    </section>` : ''}
+
+    <footer>
+      <div>&copy; 2026 ${escapeHtml(brand)}. Synthesized with AETHERFORGE 8D ULTRA.</div>
+      <div>Standalone Spatial HTML5 &bull; Zero External Build Step</div>
+    </footer>
+  </div>
+
+  ${config.modules.modal ? `
+  <!-- Interactive Glass Demo / Access Modal -->
+  <div id="demo-modal" class="modal-backdrop">
+    <div class="glass-panel modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-family:${fonts.head}; font-size:1.35rem;">Initialize ${escapeHtml(brand)} Access</h3>
+        <button id="close-modal-btn" style="background:none; border:none; color:var(--muted); font-size:1.4rem; cursor:pointer;">&times;</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:18px;">
+        Enter your work email to provision your dedicated spatial environment and interactive sandbox.
+      </p>
+      <form id="demo-form">
+        <label style="font-size:0.8rem; color:var(--muted);">Full Name</label>
+        <input type="text" required placeholder="Alex Rivera" class="modal-input" />
+        <label style="font-size:0.8rem; color:var(--muted);">Work Email</label>
+        <input type="email" required placeholder="alex@company.com" class="modal-input" />
+        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Provisioning</button>
+      </form>
+      <div id="demo-success" style="display:none; text-align:center; padding:18px 0;">
+        <div style="font-size:1.8rem; color:var(--primary); margin-bottom:8px;">✦</div>
+        <div style="font-weight:700; margin-bottom:4px;">Environment Provisioned</div>
+        <div style="font-size:0.88rem; color:var(--muted);">Check your inbox for your cryptographic access link.</div>
+      </div>
+    </div>
+  </div>` : ''}
+
+  <script>
+    (function() {
+      // 1. Embedded Three.js 3D Hero Scene
+      const canvas = document.getElementById('hero-3d-canvas');
+      if (canvas && typeof THREE !== 'undefined') {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 28;
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const pGeo = new THREE.BufferGeometry();
+        const count = 900;
+        const pos = new Float32Array(count * 3);
+        for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 80;
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const pMat = new THREE.PointsMaterial({ color: ${palette.hex1}, size: 0.22, transparent: true, opacity: 0.7 });
+        const points = new THREE.Points(pGeo, pMat);
+        scene.add(points);
+
+        const knot = new THREE.Mesh(
+          new THREE.TorusKnotGeometry(6.2, 1.5, 110, 18),
+          new THREE.MeshBasicMaterial({ color: ${palette.hex2}, wireframe: true, transparent: true, opacity: 0.15 })
+        );
+        knot.position.set(8, 1, -6);
+        scene.add(knot);
+
+        let mx = 0, my = 0;
+        window.addEventListener('mousemove', e => {
+          mx = (e.clientX / window.innerWidth - 0.5) * 2;
+          my = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function loop() {
+          requestAnimationFrame(loop);
+          points.rotation.y += 0.0008;
+          knot.rotation.y += 0.003;
+          knot.rotation.x += 0.002;
+          camera.position.x += (mx * 3 - camera.position.x) * 0.04;
+          camera.position.y += (-my * 2 - camera.position.y) * 0.04;
+          camera.lookAt(scene.position);
+          renderer.render(scene, camera);
+        }
+        loop();
+      }
+
+      // 2. 8D Magnetic Tilt Cards
+      ${enableTilt ? `
+      document.querySelectorAll('.tilt-target').forEach(el => {
+        el.addEventListener('mousemove', e => {
+          const r = el.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          el.style.transform = \`perspective(900px) rotateY(\${x * 8}deg) rotateX(\${-y * 8}deg) translateY(-3px)\`;
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateY(0px)';
+        });
+      });` : ''}
+
+      // 3. Animated Live Metrics Counter
+      document.querySelectorAll('.metric-val').forEach(el => {
+        const target = parseFloat(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        const isFloat = String(target).includes('.');
+        let cur = 0;
+        const step = target / 45;
+        const timer = setInterval(() => {
+          cur += step;
+          if (cur >= target) {
+            cur = target;
+            clearInterval(timer);
+          }
+          el.textContent = (isFloat ? cur.toFixed(target < 1 ? 2 : 1) : Math.round(cur)) + suffix;
+        }, 28);
+      });
+
+      // 4. Interactive Pricing Tier Switcher
+      document.querySelectorAll('.bill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.bill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const cycle = btn.dataset.cycle;
+          document.querySelectorAll('.tier-price').forEach(p => {
+            const val = p.dataset[cycle];
+            p.innerHTML = \`$\${val} <span>/cycle</span>\`;
+          });
+        });
+      });
+
+      // 5. Glass Demo Modal
+      const modal = document.getElementById('demo-modal');
+      if (modal) {
+        document.querySelectorAll('.open-demo-btn').forEach(b => b.addEventListener('click', () => modal.classList.add('open')));
+        document.getElementById('close-modal-btn')?.addEventListener('click', () => modal.classList.remove('open'));
+        document.getElementById('demo-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          e.target.style.display = 'none';
+          document.getElementById('demo-success').style.display = 'block';
+        });
+      }
+    })();
+  <\/script>
+</body>
+</html>`;
+    }
+
+    // Extract clean standalone HTML if a public LLM returns markdown wrappers
+    function extractCleanHtml(raw) {
+      if (!raw) return null;
+      const fenced = raw.match(/```(?:html)?\s*([\s\S]*?)```/i);
+      const cleaned = fenced ? fenced[1].trim() : raw.trim();
+      if (cleaned.toLowerCase().includes('<!doctype html') && cleaned.toLowerCase().includes('</html>')) {
+        return cleaned;
+      }
+      return null;
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. MULTI-ENDPOINT KEYLESS FREE AI CASCADE (EXPLICITLY NO POLLINATIONS)
+    // --------------------------------------------------------------------------
+    async function synthesizeWithCascade(config) {
+      const provider = config.provider;
+      const prompt = `Build a complete, agency-grade, single-file responsive HTML5/CSS3/JS webpage for "${config.brand}" with tagline "${config.tagline}". Archetype: ${config.category}. Aesthetic: ${config.aesthetic}. Palette: ${config.palette}. Layout: ${config.layout}. ${config.customPrompt ? 'Extra instructions: ' + config.customPrompt : ''} Output ONLY valid standalone HTML5 starting with <!DOCTYPE html>.`;
+
+      if (provider === 'procedural-flagship') {
+        return { html: buildFlagship8DHTML(config), source: 'Procedural 8D Engine' };
+      }
+
+      // Optional Power-User BYOK (OpenRouter or Groq)
+      if ((provider === 'byok-openrouter' || provider === 'byok-groq') && config.apiKey.trim()) {
+        const isGroq = provider === 'byok-groq';
+        const url = isGroq
+          ? 'https://api.groq.com/openai/v1/chat/completions'
+          : 'https://openrouter.ai/api/v1/chat/completions';
+        const model = isGroq
+          ? 'llama-3.3-70b-versatile'
+          : 'meta-llama/llama-3.3-70b-instruct:free';
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${config.apiKey.trim()}`
+            },
+            body: JSON.stringify({
+              model,
+              messages: [{ role: 'user', content: prompt }],
+              temperature: 0.7,
+              max_tokens: 4096
+            })
+          });
+          if (res.ok) {
+            const json = await res.json();
+            const extracted = extractCleanHtml(json?.choices?.[0]?.message?.content);
+            if (extracted) return { html: extracted, source: isGroq ? 'Groq Llama-3.3' : 'OpenRouter Free' };
+          }
+        } catch (e) {}
+      }
+
+      // Keyless Public OpenAI-Compatible Cascade (Excluding Pollinations.ai)
+      if (provider === 'zero-login-cascade') {
+        const publicEndpoints = [
+          { name: 'g4f Auto-Cascade', url: 'https://g4f.space/api/auto/chat/completions', model: 'gpt-4o-mini' },
+          { name: 'g4f Groq Node', url: 'https://g4f.space/api/groq/chat/completions', model: 'llama-3.3-70b-versatile' },
+          { name: 'g4f NVIDIA NIM', url: 'https://g4f.space/api/nvidia/chat/completions', model: 'meta/llama-3.1-70b-instruct' }
+        ];
+
+        for (const ep of publicEndpoints) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            const res = await fetch(ep.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                model: ep.model,
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.75
+              })
+            });
+            clearTimeout(timer);
+            if (res.ok) {
+              const data = await res.json();
+              const extracted = extractCleanHtml(data?.choices?.[0]?.message?.content);
+              if (extracted && extracted.length > 900) {
+                return { html: extracted, source: ep.name };
+              }
+            }
+          } catch (err) {
+            // Cascade smoothly to next keyless node
+          }
+        }
+      }
+
+      // Guaranteed Flagship-Grade Local Procedural Architectural Engine
+      return {
+        html: buildFlagship8DHTML(config),
+        source: 'Procedural 8D Engine'
+      };
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. STUDIO STATE, SYNTAX INSPECTOR, FULL-SCREEN MODAL & EXPORT DECK
+    // --------------------------------------------------------------------------
+    let currentGeneratedHTML = '';
+
+    function getFormConfig() {
+      return {
+        brand: document.getElementById('input-brand').value,
+        tagline: document.getElementById('input-tagline').value,
+        customPrompt: document.getElementById('input-custom-prompt').value,
+        category: document.getElementById('select-category').value,
+        aesthetic: document.getElementById('select-aesthetic').value,
+        palette: document.getElementById('select-palette').value,
+        layout: document.getElementById('select-layout').value,
+        typography: document.getElementById('select-typography').value,
+        motion: document.getElementById('select-motion').value,
+        modules: {
+          hero3d: document.getElementById('mod-3d-hero').checked,
+          pricing: document.getElementById('mod-pricing').checked,
+          bento: document.getElementById('mod-bento').checked,
+          metrics: document.getElementById('mod-metrics').checked,
+          modal: document.getElementById('mod-modal').checked
+        },
+        provider: document.getElementById('select-ai-provider').value,
+        apiKey: document.getElementById('input-api-key').value
+      };
+    }
+
+    function getBrandSlug() {
+      const slug = (document.getElementById('input-brand').value || 'aetherion')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+      return `${slug || 'aetherforge-site'}.html`;
+    }
+
+    function renderSyntaxWithLineNumbers(code) {
+      const lines = code.split('\n');
+      return lines.map((line, idx) => {
+        const escaped = escapeHtml(line)
+          .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-comm">$1</span>')
+          .replace(/(&lt;\/?[a-zA-Z0-9\-]+)/g, '<span class="tok-tag">$1</span>')
+          .replace(/([a-zA-Z\-]+)=(&quot;.*?&quot;)/g, '<span class="tok-attr">$1</span>=<span class="tok-val">$2</span>');
+        return `<div class="code-line"><span class="line-num">${idx + 1}</span><span>${escaped || ' '}</span></div>`;
+      }).join('');
+    }
+
+    function renderOutput(html, sourceLabel) {
+      currentGeneratedHTML = html;
+      document.getElementById('preview-frame').srcdoc = html;
+      document.getElementById('fullscreen-frame').srcdoc = html;
+      document.getElementById('code-output').innerHTML = renderSyntaxWithLineNumbers(html);
+
+      const lineCount = html.split('\n').length;
+      const kbSize = (new Blob([html]).size / 1024).toFixed(1);
+      document.getElementById('telemetry-stats').textContent = `${lineCount} lines • ${kbSize} KB`;
+      document.getElementById('telemetry-source').textContent = sourceLabel;
+      document.getElementById('export-filename-badge').textContent = getBrandSlug();
+      document.getElementById('modal-brand-title').textContent = `${document.getElementById('input-brand').value || 'AETHERION'} — Edge-to-Edge Live Preview`;
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      banner.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-20', 'opacity-0');
+      }, 2900);
+    }
+
+    function downloadBundle() {
+      if (!currentGeneratedHTML) return;
+      sfx.downloadWhoosh();
+      const filename = getBrandSlug();
+      const blob = new Blob([currentGeneratedHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported standalone ${filename}`);
+    }
+
+    async function runGeneration(silent = false) {
+      const overlay = document.getElementById('synthesis-overlay');
+      const spinner = document.getElementById('gen-spinner');
+      const genIcon = document.getElementById('gen-icon');
+      const btnText = document.getElementById('generate-btn-text');
+
+      if (!silent) {
+        sfx.synthesizeStart();
+        triggerGenerationSurge(true);
+        overlay.classList.remove('hidden');
+        spinner.classList.remove('hidden');
+        genIcon.classList.add('hidden');
+        btnText.textContent = 'Synthesizing Spatial DOM...';
+        await new Promise(r => setTimeout(r, 380));
+      }
+
+      const config = getFormConfig();
+      const result = await synthesizeWithCascade(config);
+      renderOutput(result.html, result.source);
+
+      if (!silent) {
+        overlay.classList.add('hidden');
+        spinner.classList.add('hidden');
+        genIcon.classList.remove('hidden');
+        btnText.textContent = 'Synthesize Flagship 8D Site';
+        triggerGenerationSurge(false);
+        sfx.synthesizeComplete();
+        showToast(`Synthesized via ${result.source} (${getBrandSlug()})`);
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. INITIALIZATION & STUDIO EVENT BINDINGS
+    // --------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initThreeBackground();
+      setup8DTilt();
+      runGeneration(true);
+
+      // Primary Generate CTA
+      document.getElementById('generate-btn').addEventListener('click', () => runGeneration(false));
+
+      // Curated Blueprints
+      document.querySelectorAll('.blueprint-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          applyBlueprint(btn.dataset.blueprint);
+        });
+      });
+
+      // Auto-update when dropdowns or module pills change
+      ['select-category', 'select-aesthetic', 'select-palette', 'select-layout', 'select-typography', 'select-motion'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          sfx.click();
+          runGeneration(false);
+        });
+      });
+
+      document.querySelectorAll('#module-pills input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          sfx.click();
+          runGeneration(false);
+        });
+      });
+
+      // Inspire / Randomize Button
+      document.getElementById('randomize-btn').addEventListener('click', () => {
+        sfx.click();
+        const brands = ['AETHERION', 'NEXUS NOVA', 'SOLARIS LABS', 'ORBITAL OS', 'HYPERION 8D', 'LUMINA CORE', 'VORTEX AI'];
+        const taglines = [
+          'Autonomous Spatial Intelligence',
+          'Next-Gen Quantum Cloud Architecture',
+          'Volumetric Computing for the AI Era',
+          'Zero-Latency Holographic Infrastructure'
+        ];
+        document.getElementById('input-brand').value = brands[Math.floor(Math.random() * brands.length)];
+        document.getElementById('input-tagline').value = taglines[Math.floor(Math.random() * taglines.length)];
+        ['select-category', 'select-aesthetic', 'select-palette', 'select-layout', 'select-typography'].forEach(id => {
+          const sel = document.getElementById(id);
+          sel.selectedIndex = Math.floor(Math.random() * sel.options.length);
+        });
+        runGeneration(false);
+      });
+
+      // Live Remix Bar Actions
+      document.getElementById('remix-variation-btn').addEventListener('click', () => {
+        sfx.click();
+        const layoutSel = document.getElementById('select-layout');
+        layoutSel.selectedIndex = (layoutSel.selectedIndex + 1) % layoutSel.options.length;
+        const palSel = document.getElementById('select-palette');
+        palSel.selectedIndex = (palSel.selectedIndex + 1) % palSel.options.length;
+        runGeneration(false);
+      });
+
+      document.getElementById('remix-boost3d-btn').addEventListener('click', () => {
+        sfx.click();
+        document.getElementById('select-motion').value = 'flagship-8d';
+        document.getElementById('mod-3d-hero').checked = true;
+        runGeneration(false);
+        showToast('Boosted 3D Hero Canvas & 8D Magnetic Tilt');
+      });
+
+      document.getElementById('remix-theme-btn').addEventListener('click', () => {
+        sfx.click();
+        const aesSel = document.getElementById('select-aesthetic');
+        const isCurrentlyLight = aesSel.value === 'frosted-sky' || aesSel.value === 'swiss-luxury';
+        aesSel.value = isCurrentlyLight ? 'obsidian-8d' : 'frosted-sky';
+        runGeneration(false);
+      });
+
+      // Optional BYOK Drawer Toggle
+      document.getElementById('toggle-byok-btn').addEventListener('click', () => {
+        sfx.click();
+        document.getElementById('byok-drawer').classList.toggle('hidden');
+      });
+
+      // Stage vs HTML5 Inspector Tabs
+      const tabPreview = document.getElementById('tab-preview');
+      const tabCode = document.getElementById('tab-code');
+      const previewFrame = document.getElementById('preview-frame');
+      const codeWrap = document.getElementById('code-viewer-wrap');
+      const vpControls = document.getElementById('viewport-controls');
+
+      tabPreview.addEventListener('click', () => {
+        sfx.click();
+        tabPreview.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer';
+        tabCode.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-sky-400 transition flex items-center gap-1.5 cursor-pointer';
+        previewFrame.classList.remove('hidden');
+        codeWrap.classList.add('hidden');
+        vpControls.classList.remove('opacity-40', 'pointer-events-none');
+      });
+
+      tabCode.addEventListener('click', () => {
+        sfx.click();
+        tabCode.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer';
+        tabPreview.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-sky-400 transition flex items-center gap-1.5 cursor-pointer';
+        codeWrap.classList.remove('hidden');
+        previewFrame.classList.add('hidden');
+        vpControls.classList.add('opacity-40', 'pointer-events-none');
+      });
+
+      // Multi-Device Viewport Switcher
+      document.querySelectorAll('.vp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          document.querySelectorAll('.vp-btn').forEach(b => {
+            b.className = 'vp-btn px-2.5 py-1.5 rounded-lg text-xs font-mono text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800 transition cursor-pointer';
+          });
+          btn.className = 'vp-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-600 dark:text-sky-300 border border-sky-400/40 transition cursor-pointer';
+          previewFrame.style.width = btn.dataset.vp;
+        });
+      });
+
+      // Full-Screen Preview Modal
+      const fsModal = document.getElementById('fullscreen-modal');
+      document.getElementById('btn-fullscreen-modal').addEventListener('click', () => {
+        sfx.click();
+        fsModal.classList.remove('hidden');
+      });
+      document.getElementById('close-fullscreen-modal').addEventListener('click', () => {
+        sfx.click();
+        fsModal.classList.add('hidden');
+      });
+      document.getElementById('modal-download-btn').addEventListener('click', downloadBundle);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !fsModal.classList.contains('hidden')) {
+          fsModal.classList.add('hidden');
+        }
+      });
+
+      // Studio Dual Theme Switcher (Obsidian Cosmic 8D <-> Celestial Sky-Blue Glass)
+      document.getElementById('toggle-theme-btn').addEventListener('click', () => {
+        sfx.click();
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.getElementById('theme-label').textContent = isDark ? 'Obsidian Cosmic 8D' : 'Celestial Sky-Blue Glass';
+        updateThreeTheme(isDark);
+      });
+
+      // 8D Spatial Tilt Toggle
+      document.getElementById('toggle-8d-btn').addEventListener('click', () => {
+        sfx.click();
+        spatialTiltEnabled = !spatialTiltEnabled;
+        document.getElementById('spatial-label').textContent = spatialTiltEnabled ? '8D Tilt: ON' : '8D Tilt: OFF';
+        if (!spatialTiltEnabled) {
+          document.querySelectorAll('.tilt-card').forEach(c => c.style.transform = 'none');
+        }
+      });
+
+      // Audio Toggle
+      document.getElementById('toggle-sound-btn').addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        document.getElementById('sound-icon-on').classList.toggle('hidden', !sfx.enabled);
+        document.getElementById('sound-icon-off').classList.toggle('hidden', sfx.enabled);
+        if (sfx.enabled) sfx.click();
+      });
+
+      // Export Hub Actions
+      document.getElementById('btn-download-html').addEventListener('click', downloadBundle);
+
+      document.getElementById('btn-copy-html').addEventListener('click', () => {
+        if (!currentGeneratedHTML) return;
+        sfx.click();
+        const ta = document.createElement('textarea');
+        ta.value = currentGeneratedHTML;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+
+        const lbl = document.getElementById('copy-btn-label');
+        lbl.textContent = 'Copied!';
+        showToast('Standalone HTML5 source copied to clipboard');
+        setTimeout(() => { lbl.textContent = 'Copy HTML'; }, 2200);
+      });
+
+      document.getElementById('btn-open-tab').addEventListener('click', () => {
+        if (!currentGeneratedHTML) return;
+        sfx.click();
+        const blob = new Blob([currentGeneratedHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    });
+  </script>
+</body>
+</html>
